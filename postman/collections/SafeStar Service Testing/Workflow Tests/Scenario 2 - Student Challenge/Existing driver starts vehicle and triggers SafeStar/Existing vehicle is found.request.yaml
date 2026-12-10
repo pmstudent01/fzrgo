@@ -1,5 +1,4 @@
 $kind: http-request
-name: Existing vehicle is found
 url: "{{baseUrl}}/vehicle/:id"
 method: GET
 pathVariables:
@@ -17,9 +16,22 @@ auth:
     header: "{}"
 scripts:
   - type: afterResponse
-    code: |-
+    code: |+
+      const qaWorkshopPackage = pm.require('@postvehicle-enterprise-team-3dd0c903-d844-46f2-be3a-8c3643c1/qa_workshop_package');
       pm.test("Status code is 200", function () {
           pm.response.to.have.status(200);
       });
+
+      pm.test("Vaidate vin",function(){
+      const jsonBody=pm.response.json();
+      const vin=jsonBody.vehicle.vin;
+      console.log(vin);
+      const res=qaWorkshopPackage.isValidVIN(vin);
+      pm.expect(res).to.be.true;
+      });
+
     language: text/javascript
+    packages:
+      "@postvehicle-enterprise-team-3dd0c903-d844-46f2-be3a-8c3643c1/qa_workshop_package":
+        id: 01a25e6a-cd3e-75c7-8ccb-c2b73eb5d227
 order: 2000
